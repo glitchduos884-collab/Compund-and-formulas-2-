@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chemistry Flashcards – Bhargav Patel</title>
+  <meta name="description" content="72 important chemical symbols and formulae – interactive audio flashcard player by Bhargav Patel." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f8fc;
+      --surface: #ffffff;
+      --border: rgba(0,0,0,0.1);
+      --text-primary: #1a1a2e;
+      --text-secondary: #6b7280;
+      --radius: 16px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Courier New', monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --surface: #1e2130;
+        --border: rgba(255,255,255,0.1);
+        --text-primary: #f0f1f6;
+        --text-secondary: #9ca3af;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header .emoji { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+    header h1 { font-size: clamp(1.3rem, 4vw, 1.8rem); font-weight: 700; margin-bottom: 0.25rem; }
+    header p { font-size: 0.85rem; color: var(--text-secondary); }
+
+    .container { max-width: 620px; margin: 0 auto; }
+
+    /* Progress */
+    .progress-wrap { margin-bottom: 0.5rem; }
+    .progress-track {
+      width: 100%; height: 7px; background: var(--border);
+      border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, #f0997b, #fac775, #5dcaa5, #85b7eb, #afa9ec);
+      transition: width 0.4s ease;
+    }
+    .counter {
+      text-align: center; font-size: 0.78rem;
+      color: var(--text-secondary); margin: 0.4rem 0 1rem;
+    }
+
+    /* Card */
+    .card-stage { display: flex; justify-content: center; margin-bottom: 1.25rem; }
+    .flashcard {
+      width: 100%; border-radius: 22px;
+      min-height: 260px; padding: 2rem 2rem 1.75rem;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+    .flashcard.animating { transform: scale(0.9); opacity: 0; }
+
+    .badge {
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 3px 12px;
+      border-radius: 99px; background: rgba(255,255,255,0.3);
+      margin-bottom: 0.65rem; display: inline-block;
+    }
+    .card-num {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; opacity: 0.65; margin-bottom: 0.5rem;
+    }
+    .compound { font-size: clamp(1rem, 3.5vw, 1.35rem); font-weight: 600; line-height: 1.3; margin-bottom: 1rem; }
+    .formula {
+      font-family: var(--mono); font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: 700; letter-spacing: 0.06em;
+      padding: 0.4rem 1.4rem; border-radius: 10px;
+      background: rgba(255,255,255,0.32);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      margin-bottom: 0.85rem;
+    }
+    .spoken { font-size: 0.78rem; opacity: 0.7; font-style: italic; max-width: 300px; line-height: 1.5; }
+
+    /* Sound bars */
+    .bars { display: flex; align-items: center; gap: 3px; margin-top: 0.75rem; height: 18px; }
+    .bars span {
+      display: block; width: 4px; border-radius: 99px;
+      background: currentColor; opacity: 0;
+      height: 4px; transition: opacity 0.2s;
+    }
+    .bars.active span { opacity: 0.6; animation: bounce 0.6s ease infinite alternate; }
+    .bars.active span:nth-child(2) { animation-delay: 0.15s; }
+    .bars.active span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { from { height: 4px; } to { height: 16px; } }
+
+    /* Controls */
+    .controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 0.85rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-primary); border-radius: 10px;
+      padding: 8px 16px; font-size: 0.88rem; font-weight: 500;
+      cursor: pointer; transition: background 0.15s, transform 0.1s;
+      font-family: var(--font);
+    }
+    .btn:hover { background: var(--bg); }
+    .btn:active { transform: scale(0.96); }
+    .btn-play {
+      padding: 10px 26px; border-radius: 99px;
+      font-size: 0.95rem; font-weight: 600;
+    }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Options row */
+    .options-row {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: center; gap: 12px 20px; margin-bottom: 0.85rem;
+    }
+    .opt-group { display: flex; align-items: center; gap: 6px; }
+    .opt-label { font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap; }
+    .chip {
+      font-size: 0.72rem; font-weight: 500; padding: 3px 10px;
+      border: 1px solid var(--border); border-radius: 6px;
+      background: var(--bg); color: var(--text-secondary);
+      cursor: pointer; transition: all 0.15s; font-family: var(--font);
+    }
+    .chip.active {
+      background: var(--surface); color: var(--text-primary);
+      border-color: rgba(0,0,0,0.25);
+    }
+    select.voice-sel {
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text-primary); font-family: var(--font); cursor: pointer;
+      max-width: 160px;
+    }
+
+    /* Dot nav */
+    .dot-nav {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 5px; margin: 0.5rem auto 1rem; max-width: 560px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--border); cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .dot.active { transform: scale(1.5); }
+
+    .notice {
+      text-align: center; font-size: 0.75rem;
+      color: var(--text-secondary); margin-top: 0.25rem;
+      min-height: 1.2em;
+    }
+
+    footer {
+      text-align: center; margin-top: 2.5rem;
+      font-size: 0.73rem; color: var(--text-secondary); line-height: 1.8;
+    }
+    footer a { color: var(--text-secondary); text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <span class="emoji">⚗️</span>
+    <h1>Chemistry Flashcards</h1>
+    <p>72 Important Chemical Symbols &amp; Formulae</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:1.4%;"></div></div>
+  </div>
+  <div class="counter" id="counter">1 / 72</div>
+
+  <div class="card-stage">
+    <div class="flashcard" id="flashcard">
+      <div class="badge" id="badge">Element</div>
+      <div class="card-num" id="cardNum">#1</div>
+      <div class="compound" id="compound">Aluminium</div>
+      <div class="formula" id="formula">Al</div>
+      <div class="spoken" id="spoken">A, L</div>
+      <div class="bars" id="bars">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn" onclick="go(-1)" aria-label="Previous card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Prev
+    </button>
+    <button class="btn btn-play" id="playBtn" onclick="togglePlay()">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Play all
+    </button>
+    <button class="btn" id="nextBtn" onclick="go(1)" aria-label="Next card">
+      Next
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+  <div class="options-row">
+    <div class="opt-group">
+      <span class="opt-label">Speed:</span>
+      <button class="chip" onclick="setDelay(4500,this)">Slow</button>
+      <button class="chip active" onclick="setDelay(2500,this)">Normal</button>
+      <button class="chip" onclick="setDelay(1200,this)">Fast</button>
+    </div>
+    <div class="opt-group">
+      <span class="opt-label">Voice:</span>
+      <select class="voice-sel" id="voiceSel" onchange="pickVoice()">
+        <option>Loading…</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="dot-nav" id="dotNav"></div>
+  <p class="notice" id="notice">Press Play all — audio reads each compound and formula aloud</p>
+
+  <footer>
+    Made by <strong>Bhargav Patel</strong> · May 2026<br/>
+    <a href="https://github.com/YOUR_USERNAME/chemistry-flashcards" target="_blank" rel="noopener">View on GitHub</a>
+  </footer>
+</div>
+
+<script>
+const cards = [
+  {n:"Aluminium",f:"Al",s:"A, L",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Aluminium chloride",f:"AlCl₃",s:"A, L, C, L, 3",cat:"Chloride",bg:"#EEEDFE",tc:"#3C3489"},
+  {n:"Aluminium sulphate",f:"Al₂(SO₄)₃",s:"A, L, 2, S, O, 4, 3",cat:"Sulphate",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Ammonia",f:"NH₃",s:"N, H, 3",cat:"Gas",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Barium bromide",f:"BaBr₂",s:"B, A, B, R, 2",cat:"Bromide",bg:"#FAECE7",tc:"#712B13"},
+  {n:"Barium chloride",f:"BaCl₂",s:"B, A, C, L, 2",cat:"Chloride",bg:"#EEEDFE",tc:"#3C3489"},
+  {n:"Barium iodide",f:"BaI₂",s:"B, A, I, 2",cat:"Iodide",bg:"#FBEAF0",tc:"#72243E"},
+  {n:"Barium sulphate",f:"BaSO₄",s:"B, A, S, O, 4",cat:"Sulphate",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Bromine molecule",f:"Br₂",s:"B, R, 2",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Calcium oxide — Quick lime",f:"CaO",s:"C, A, O",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Calcium hydroxide — Slaked lime",f:"Ca(OH)₂",s:"C, A, O, H, 2",cat:"Hydroxide",bg:"#E1F5EE",tc:"#085041"},
+  {n:"Calcium carbonate",f:"CaCO₃",s:"C, A, C, O, 3",cat:"Carbonate",bg:"#FAECE7",tc:"#712B13"},
+  {n:"Calcium nitrate",f:"Ca(NO₃)₂",s:"C, A, N, O, 3, 2",cat:"Nitrate",bg:"#FBEAF0",tc:"#72243E"},
+  {n:"Carbon dioxide",f:"CO₂",s:"C, O, 2",cat:"Gas",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Carbon monoxide",f:"CO",s:"C, O",cat:"Gas",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Chlorine molecule",f:"Cl₂",s:"C, L, 2",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Copper",f:"Cu",s:"C, U",cat:"Element",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Copper 2 oxide",f:"CuO",s:"C, U, O",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Copper chloride",f:"CuCl₂",s:"C, U, C, L, 2",cat:"Chloride",bg:"#EEEDFE",tc:"#3C3489"},
+  {n:"Copper sulphate",f:"CuSO₄",s:"C, U, S, O, 4",cat:"Sulphate",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Ferric oxide — Iron 3 oxide",f:"Fe₂O₃",s:"F, E, 2, O, 3",cat:"Oxide",bg:"#FAECE7",tc:"#712B13"},
+  {n:"Ferrous oxide — Iron 2 oxide",f:"FeO",s:"F, E, O",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Ferrous sulphate",f:"FeSO₄",s:"F, E, S, O, 4",cat:"Sulphate",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Ferrous sulphate crystals",f:"FeSO₄·7H₂O",s:"F, E, S, O, 4, dot 7, H, 2, O",cat:"Crystal",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Hydrogen molecule",f:"H₂",s:"H, 2",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Hydrogen chloride",f:"HCl",s:"H, C, L",cat:"Acid",bg:"#FCEBEB",tc:"#791F1F"},
+  {n:"Hydrogen sulphide",f:"H₂S",s:"H, 2, S",cat:"Gas",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Iron",f:"Fe",s:"F, E",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Iron 2 3 oxide",f:"Fe₃O₄",s:"F, E, 3, O, 4",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Lead",f:"Pb",s:"P, B",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Lead iodide",f:"PbI₂",s:"P, B, I, 2",cat:"Iodide",bg:"#FBEAF0",tc:"#72243E"},
+  {n:"Lead chloride",f:"PbCl₂",s:"P, B, C, L, 2",cat:"Chloride",bg:"#EEEDFE",tc:"#3C3489"},
+  {n:"Lead nitrate",f:"Pb(NO₃)₂",s:"P, B, N, O, 3, 2",cat:"Nitrate",bg:"#FBEAF0",tc:"#72243E"},
+  {n:"Lead oxide",f:"PbO",s:"P, B, O",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Magnesium",f:"Mg",s:"M, G",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Magnesium chloride",f:"MgCl₂",s:"M, G, C, L, 2",cat:"Chloride",bg:"#EEEDFE",tc:"#3C3489"},
+  {n:"Magnesium oxide",f:"MgO",s:"M, G, O",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Manganese oxide",f:"MnO₂",s:"M, N, O, 2",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Methane",f:"CH₄",s:"C, H, 4",cat:"Organic",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Methanol",f:"CH₃OH",s:"C, H, 3, O, H",cat:"Organic",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Nitric acid",f:"HNO₃",s:"H, N, O, 3",cat:"Acid",bg:"#FCEBEB",tc:"#791F1F"},
+  {n:"Nitrogen molecule",f:"N₂",s:"N, 2",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Nitrogen dioxide",f:"NO₂",s:"N, O, 2",cat:"Gas",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Oxygen molecule",f:"O₂",s:"O, 2",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Potassium",f:"K",s:"K",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Potassium bromide",f:"KBr",s:"K, B, R",cat:"Bromide",bg:"#FAECE7",tc:"#712B13"},
+  {n:"Potassium chloride",f:"KCl",s:"K, C, L",cat:"Chloride",bg:"#EEEDFE",tc:"#3C3489"},
+  {n:"Potassium hydroxide",f:"KOH",s:"K, O, H",cat:"Hydroxide",bg:"#E1F5EE",tc:"#085041"},
+  {n:"Potassium iodide",f:"KI",s:"K, I",cat:"Iodide",bg:"#FBEAF0",tc:"#72243E"},
+  {n:"Potassium sulphate",f:"K₂SO₄",s:"K, 2, S, O, 4",cat:"Sulphate",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Silver",f:"Ag",s:"A, G",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Silver bromide",f:"AgBr",s:"A, G, B, R",cat:"Bromide",bg:"#FAECE7",tc:"#712B13"},
+  {n:"Silver chloride",f:"AgCl",s:"A, G, C, L",cat:"Chloride",bg:"#EEEDFE",tc:"#3C3489"},
+  {n:"Silver nitrate",f:"AgNO₃",s:"A, G, N, O, 3",cat:"Nitrate",bg:"#FBEAF0",tc:"#72243E"},
+  {n:"Sodium",f:"Na",s:"N, A",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Sodium chloride",f:"NaCl",s:"N, A, C, L",cat:"Chloride",bg:"#EEEDFE",tc:"#3C3489"},
+  {n:"Sodium hydroxide — Caustic soda",f:"NaOH",s:"N, A, O, H",cat:"Hydroxide",bg:"#E1F5EE",tc:"#085041"},
+  {n:"Sodium nitrate",f:"NaNO₃",s:"N, A, N, O, 3",cat:"Nitrate",bg:"#FBEAF0",tc:"#72243E"},
+  {n:"Sodium oxide",f:"Na₂O",s:"N, A, 2, O",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Sodium carbonate",f:"Na₂CO₃",s:"N, A, 2, C, O, 3",cat:"Carbonate",bg:"#FAECE7",tc:"#712B13"},
+  {n:"Sodium hydrogen carbonate",f:"NaHCO₃",s:"N, A, H, C, O, 3",cat:"Carbonate",bg:"#FAECE7",tc:"#712B13"},
+  {n:"Sodium sulphate",f:"Na₂SO₄",s:"N, A, 2, S, O, 4",cat:"Sulphate",bg:"#FAEEDA",tc:"#633806"},
+  {n:"Sulphur dioxide",f:"SO₂",s:"S, O, 2",cat:"Gas",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Sulphur trioxide",f:"SO₃",s:"S, O, 3",cat:"Gas",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Sulphuric acid",f:"H₂SO₄",s:"H, 2, S, O, 4",cat:"Acid",bg:"#FCEBEB",tc:"#791F1F"},
+  {n:"Sulphurous acid",f:"H₂SO₃",s:"H, 2, S, O, 3",cat:"Acid",bg:"#FCEBEB",tc:"#791F1F"},
+  {n:"Water — Steam",f:"H₂O",s:"H, 2, O",cat:"Compound",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Zinc",f:"Zn",s:"Z, N",cat:"Element",bg:"#E6F1FB",tc:"#0C447C"},
+  {n:"Zinc carbonate",f:"ZnCO₃",s:"Z, N, C, O, 3",cat:"Carbonate",bg:"#FAECE7",tc:"#712B13"},
+  {n:"Zinc nitrate",f:"Zn(NO₃)₂",s:"Z, N, N, O, 3, 2",cat:"Nitrate",bg:"#FBEAF0",tc:"#72243E"},
+  {n:"Zinc oxide",f:"ZnO",s:"Z, N, O",cat:"Oxide",bg:"#EAF3DE",tc:"#27500A"},
+  {n:"Zinc sulphate",f:"ZnSO₄",s:"Z, N, S, O, 4",cat:"Sulphate",bg:"#FAEEDA",tc:"#633806"}
+];
+
+let current = 0, playing = false, timer = null, pauseDelay = 2500;
+let voices = [], chosenVoice = null;
+const synth = window.speechSynthesis;
+
+/* ── Voice loading ── */
+function loadVoices() {
+  const all = synth.getVoices();
+  voices = all.filter(v => v.lang.startsWith('en'));
+  if (!voices.length) voices = all;
+  const sel = document.getElementById('voiceSel');
+  sel.innerHTML = '';
+  voices.forEach((v, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = (v.name.length > 24 ? v.name.slice(0,24)+'…' : v.name);
+    const name = v.name.toLowerCase();
+    if (name.includes('samantha')||name.includes('karen')||name.includes('victoria')||name.includes('female')||name.includes('zira')) o.selected = true;
+    sel.appendChild(o);
+  });
+  chosenVoice = voices[sel.value] || voices[0];
+}
+loadVoices();
+if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+function pickVoice() { chosenVoice = voices[document.getElementById('voiceSel').value] || voices[0]; }
+
+/* ── Dot nav ── */
+const dotNav = document.getElementById('dotNav');
+cards.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => { stopPlay(); showCard(i, true); };
+  dotNav.appendChild(d);
+});
+
+/* ── Show card ── */
+function showCard(idx, andSpeak=false) {
+  current = ((idx % cards.length) + cards.length) % cards.length;
+  const c = cards[current];
+  const card = document.getElementById('flashcard');
+  card.classList.add('animating');
+  setTimeout(() => {
+    card.style.background = c.bg;
+    ['badge','cardNum','compound','formula','spoken','bars'].forEach(id => {
+      document.getElementById(id).style.color = c.tc;
+    });
+    document.getElementById('badge').textContent = c.cat;
+    document.getElementById('cardNum').textContent = '#' + (current + 1);
+    document.getElementById('compound').textContent = c.n;
+    document.getElementById('formula').textContent = c.f;
+    document.getElementById('spoken').textContent = c.s;
+    document.getElementById('counter').textContent = (current+1) + ' / ' + cards.length;
+    document.getElementById('progressFill').style.width = ((current+1)/cards.length*100).toFixed(1) + '%';
+    document.querySelectorAll('.dot').forEach((d,i) => {
+      d.classList.toggle('active', i===current);
+      d.style.background = i===current ? c.tc : '';
+    });
+    card.classList.remove('animating');
+    if (andSpeak) speakCard(c, scheduleNext);
+  }, 150);
+}
+
+/* ── Speech ── */
+function speak(text, cb) {
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.82; u.pitch = 1.05;
+  if (chosenVoice) u.voice = chosenVoice;
+  u.onstart = () => document.getElementById('bars').classList.add('active');
+  u.onend   = () => { document.getElementById('bars').classList.remove('active'); cb && cb(); };
+  u.onerror = () => { document.getElementById('bars').classList.remove('active'); cb && cb(); };
+  synth.speak(u);
+}
+function speakCard(c, cb) { speak(c.n + '. Formula: ' + c.s + '.', cb); }
+
+/* ── Play logic ── */
+function scheduleNext() {
+  if (!playing) return;
+  if (current < cards.length - 1) {
+    timer = setTimeout(() => showCard(current+1, true), pauseDelay);
+  } else {
+    speak('Well done! You have completed all 72 formulae!', () => stopPlay());
+  }
+}
+function togglePlay() {
+  if (playing) { stopPlay(); return; }
+  playing = true;
+  document.getElementById('playIcon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+  document.getElementById('playBtn').lastChild.textContent = ' Pause';
+  document.getElementById('notice').textContent = '🔊 Playing — audio reads each compound and formula aloud';
+  showCard(current, true);
+}
+function stopPlay() {
+  playing = false; clearTimeout(timer); synth.cancel();
+  document.getElementById('bars').classList.remove('active');
+  document.getElementById('playIcon').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+  document.getElementById('playBtn').lastChild.textContent = ' Play all';
+  document.getElementById('notice').textContent = 'Press Play all — audio reads each compound and formula aloud';
+}
+function go(dir) { stopPlay(); synth.cancel(); showCard(current+dir, true); }
+function setDelay(ms, btn) {
+  pauseDelay = ms;
+  document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ── Keyboard shortcuts ── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(1);
+  else if (e.key === 'ArrowLeft') go(-1);
+  else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+});
+
+showCard(0);
+</script>
+</body>
+</html>
